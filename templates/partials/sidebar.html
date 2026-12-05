@@ -1,0 +1,115 @@
+﻿{% with ns=request.resolver_match.namespace name=request.resolver_match.url_name %}
+
+<aside class="sidebar" id="sidebar" aria-label="Main navigation">
+
+    <div class="sidebar-brand">
+        <div class="brand-icon">
+            <i class="bi bi-box-seam"></i>
+        </div>
+
+        <div class="brand-text">
+            <h5>StockFlow</h5>
+            <small>Inventory Management</small>
+        </div>
+
+        <button type="button" class="sidebar-close d-lg-none" id="sidebarClose" aria-label="Close menu">
+            <i class="bi bi-x-lg"></i>
+        </button>
+    </div>
+
+    <nav class="sidebar-menu">
+
+        <div class="menu-label">MAIN MENU</div>
+
+        <a href="{% url 'dashboard' %}" class="sidebar-link{% if not ns and name == 'dashboard' %} active{% endif %}">
+            <i class="bi bi-speedometer2"></i>
+            <span>Dashboard</span>
+        </a>
+
+        <div class="menu-label">INVENTORY</div>
+
+        <a href="{% url 'products:product_list' %}" class="sidebar-link{% if ns == 'products' and 'category' not in name %} active{% endif %}">
+            <i class="bi bi-box-seam"></i>
+            <span>Products</span>
+        </a>
+
+        <a href="{% url 'products:category_list' %}" class="sidebar-link{% if ns == 'products' and 'category' in name %} active{% endif %}">
+            <i class="bi bi-tags"></i>
+            <span>Categories</span>
+        </a>
+
+        <a href="{% url 'warehouses:warehouse_list' %}" class="sidebar-link{% if ns == 'warehouses' and name != 'movement_list' and name != 'stock_adjustment' and name != 'stock_transfer' %} active{% endif %}">
+            <i class="bi bi-building"></i>
+            <span>Warehouses</span>
+        </a>
+
+        <a href="{% url 'warehouses:movement_list' %}" class="sidebar-link{% if ns == 'warehouses' and name == 'movement_list' or name == 'stock_adjustment' or name == 'stock_transfer' %} active{% endif %}">
+            <i class="bi bi-arrow-left-right"></i>
+            <span>Stock Movements</span>
+        </a>
+
+        <div class="menu-label">MANAGEMENT</div>
+
+        <a href="{% url 'suppliers:supplier_list' %}" class="sidebar-link{% if ns == 'suppliers' %} active{% endif %}">
+            <i class="bi bi-truck"></i>
+            <span>Suppliers</span>
+        </a>
+
+        <a href="{% url 'customers:customer_list' %}" class="sidebar-link{% if ns == 'customers' %} active{% endif %}">
+            <i class="bi bi-people"></i>
+            <span>Customers</span>
+        </a>
+
+        <a href="{% url 'transactions:purchase_list' %}" class="sidebar-link{% if ns == 'transactions' and 'purchase' in name %} active{% endif %}">
+            <i class="bi bi-cart-plus"></i>
+            <span>Purchases</span>
+        </a>
+
+        <a href="{% url 'transactions:sale_list' %}" class="sidebar-link{% if ns == 'transactions' and 'sale' in name %} active{% endif %}">
+            <i class="bi bi-receipt"></i>
+            <span>Sales</span>
+        </a>
+
+        <div class="menu-label">ANALYTICS</div>
+
+        <a href="{% url 'reports:dashboard' %}" class="sidebar-link{% if ns == 'reports' %} active{% endif %}">
+            <i class="bi bi-bar-chart-line"></i>
+            <span>Reports</span>
+        </a>
+
+        <a href="{% url 'accounts:activity_logs' %}" class="sidebar-link{% if name == 'activity_logs' %} active{% endif %}">
+            <i class="bi bi-clock-history"></i>
+            <span>Activity Logs</span>
+        </a>
+
+        {% if request.user.is_staff %}
+        <div class="menu-label">SYSTEM</div>
+
+        <a href="/admin/auth/user/" class="sidebar-link">
+            <i class="bi bi-person-gear"></i>
+            <span>User Management</span>
+        </a>
+
+        <a href="/admin/" class="sidebar-link">
+            <i class="bi bi-gear"></i>
+            <span>Administration</span>
+        </a>
+        {% endif %}
+
+    </nav>
+
+    <div class="sidebar-bottom">
+        <div class="sidebar-help">
+            <i class="bi bi-headset"></i>
+            <div>
+                <strong>Need help?</strong>
+                <small>Contact administrator</small>
+            </div>
+        </div>
+    </div>
+
+</aside>
+
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+{% endwith %}

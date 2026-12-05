@@ -1,0 +1,221 @@
+﻿{% extends "base.html" %}
+{% block title %}Reports | StockFlow{% endblock %}
+
+{% block content %}
+
+<style>
+.reports-heading {
+    margin-bottom: 25px;
+}
+
+.reports-heading h2 {
+    font-size: 25px;
+    font-weight: 750;
+    color: var(--text-main);
+}
+
+.reports-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.report-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    padding: 19px;
+    min-height: 190px;
+    transition: .2s ease;
+}
+
+.report-card:hover {
+    transform: translateY(-3px);
+}
+
+.report-icon {
+    width: 43px;
+    height: 43px;
+    display: grid;
+    place-items: center;
+    border-radius: 11px;
+    font-size: 21px;
+    margin-bottom: 14px;
+}
+
+.report-card h3 {
+    font-size: 25px;
+    font-weight: 750;
+    margin: 0 0 4px;
+    color: var(--text-main);
+}
+
+.report-card p {
+    color: var(--text-muted);
+    font-size: 12px;
+    margin-bottom: 15px;
+}
+
+.report-card a {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 11px;
+    border-radius: 7px;
+    font-size: 11px;
+    font-weight: 650;
+    text-decoration: none;
+    border: 1px solid currentColor;
+    transition: .2s ease;
+}
+
+/* PURPLE */
+.report-purple {
+    border-top: 3px solid #7540d9;
+}
+.report-purple .report-icon {
+    background: #f0e8ff;
+    color: #7540d9;
+}
+.report-purple a {
+    color: #7540d9;
+}
+.report-purple a:hover {
+    background: #7540d9;
+    color: white;
+}
+
+/* GREEN */
+.report-green {
+    border-top: 3px solid #159b72;
+}
+.report-green .report-icon {
+    background: #e1f7ef;
+    color: #159b72;
+}
+.report-green a {
+    color: #159b72;
+}
+.report-green a:hover {
+    background: #159b72;
+    color: white;
+}
+
+/* BLUE */
+.report-blue {
+    border-top: 3px solid #2684d9;
+}
+.report-blue .report-icon {
+    background: #e5f2ff;
+    color: #2684d9;
+}
+.report-blue a {
+    color: #2684d9;
+}
+.report-blue a:hover {
+    background: #2684d9;
+    color: white;
+}
+
+/* ORANGE */
+.report-orange {
+    border-top: 3px solid #e58a32;
+}
+.report-orange .report-icon {
+    background: #fff0df;
+    color: #e58a32;
+}
+.report-orange a {
+    color: #d77a20;
+}
+.report-orange a:hover {
+    background: #e58a32;
+    color: white;
+}
+
+.report-card:hover {
+    box-shadow: 0 8px 22px rgba(70,35,110,.09);
+}
+
+@media (min-width: 1200px) {
+    .reports-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 575px) {
+    .reports-grid {
+        gap: 10px;
+    }
+
+    .report-card {
+        padding: 13px;
+        min-height: 175px;
+    }
+
+    .report-card h3 {
+        font-size: 22px;
+    }
+}
+</style>
+
+<div class="reports-heading">
+    <h2>
+        <i class="bi bi-bar-chart-line-fill me-2"
+           style="color:var(--primary)"></i>
+        Reports
+    </h2>
+    <p class="text-muted mb-0">
+        Inventory performance and business reports.
+    </p>
+</div>
+
+<div class="reports-grid">
+
+    <div class="report-card report-purple">
+        <div class="report-icon">
+            <i class="bi bi-cart-check"></i>
+        </div>
+        <h3>{{ sales_count }}</h3>
+        <p>Total Sales</p>
+        <a href="{% url 'reports:sales' %}">
+            <i class="bi bi-eye"></i> View Report
+        </a>
+    </div>
+
+    <div class="report-card report-green">
+        <div class="report-icon">
+            <i class="bi bi-cart-plus"></i>
+        </div>
+        <h3>{{ purchase_count }}</h3>
+        <p>Total Purchases</p>
+        <a href="{% url 'reports:purchases' %}">
+            <i class="bi bi-eye"></i> View Report
+        </a>
+    </div>
+
+    <div class="report-card report-blue">
+        <div class="report-icon">
+            <i class="bi bi-box-seam"></i>
+        </div>
+        <h3>{{ products_count }}</h3>
+        <p>Active Products</p>
+        <a href="{% url 'reports:stock' %}">
+            <i class="bi bi-eye"></i> View Report
+        </a>
+    </div>
+
+    <div class="report-card report-orange">
+        <div class="report-icon">
+            <i class="bi bi-exclamation-triangle"></i>
+        </div>
+        <h3>{{ low_stock_count }}</h3>
+        <p>Low Stock Products</p>
+        <a href="{% url 'reports:low_stock' %}">
+            <i class="bi bi-eye"></i> View Report
+        </a>
+    </div>
+
+</div>
+
+{% endblock %}

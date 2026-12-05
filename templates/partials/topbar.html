@@ -1,0 +1,85 @@
+﻿{% with ns=request.resolver_match.namespace name=request.resolver_match.url_name %}
+
+<header class="topbar">
+
+    <div class="topbar-left">
+
+        <button type="button"
+                class="icon-button sidebar-toggle"
+                id="sidebarToggle"
+                aria-label="Open menu">
+            <i class="bi bi-list"></i>
+        </button>
+
+        <div class="breadcrumb-area">
+            <i class="bi bi-house-door"></i>
+            <span class="breadcrumb-muted">Workspace</span>
+            <i class="bi bi-chevron-right breadcrumb-sep"></i>
+            <strong>
+                {% if ns == 'products' %}{% if 'category' in name %}Categories{% else %}Products{% endif %}{% elif ns == 'warehouses' %}{% if name == 'movement_list' or name == 'stock_adjustment' or name == 'stock_transfer' %}Stock Movements{% else %}Warehouses{% endif %}{% elif ns == 'suppliers' %}Suppliers{% elif ns == 'customers' %}Customers{% elif ns == 'transactions' %}{% if 'purchase' in name %}Purchases{% else %}Sales{% endif %}{% elif ns == 'reports' %}Reports{% elif name == 'activity_logs' %}Activity Logs{% elif name == 'notifications' %}Notifications{% else %}Dashboard{% endif %}
+            </strong>
+        </div>
+
+    </div>
+
+    <div class="topbar-right">
+
+        <button type="button"
+                class="icon-button theme-toggle"
+                id="themeToggle"
+                title="Switch light / dark theme"
+                aria-label="Toggle theme">
+            <i class="bi bi-moon-stars" id="themeIcon"></i>
+        </button>
+
+        <a href="{% url 'accounts:notifications' %}"
+           class="icon-button notification-button"
+           title="Notifications"
+           aria-label="Notifications">
+            <i class="bi bi-bell"></i>
+            {% if unread_notifications %}<span class="notification-dot"></span>{% endif %}
+        </a>
+
+        <div class="topbar-divider"></div>
+
+        <details class="profile-dropdown">
+
+            <summary class="user-profile">
+                <div class="user-avatar">
+                    <i class="bi bi-person-fill"></i>
+                </div>
+
+                <div class="user-details">
+                    <strong>
+                        {% if request.user.is_authenticated %}{{ request.user.username }}{% else %}Guest{% endif %}
+                    </strong>
+                    <small>{% if request.user.is_superuser %}Administrator{% elif request.user.is_staff %}Staff{% else %}Team Member{% endif %}</small>
+                </div>
+
+                <i class="bi bi-chevron-down profile-arrow"></i>
+            </summary>
+
+            <div class="profile-menu">
+                <a href="{% url 'accounts:activity_logs' %}">
+                    <i class="bi bi-clock-history"></i>
+                    Activity Logs
+                </a>
+
+                <a href="{% url 'accounts:notifications' %}">
+                    <i class="bi bi-bell"></i>
+                    Notifications
+                </a>
+
+                <a href="{% url 'accounts:logout' %}">
+                    <i class="bi bi-box-arrow-right"></i>
+                    Logout
+                </a>
+            </div>
+
+        </details>
+
+    </div>
+
+</header>
+
+{% endwith %}

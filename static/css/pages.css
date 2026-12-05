@@ -1,0 +1,358 @@
+/* =====================================================================
+   StockFlow page components: lists, forms, detail pages, confirm pages
+   Loaded after style.css
+   ===================================================================== */
+
+/* ---------- Django form fields that have no Bootstrap class ---------- */
+
+.page-content form :is(
+    input:not([type="checkbox"], [type="radio"], [type="file"], [type="hidden"], [type="submit"], [type="button"], [type="reset"], [type="range"], [type="color"]),
+    select,
+    textarea
+):not(.form-control, .form-select) {
+    display: block;
+    width: 100%;
+    padding: .55rem .85rem;
+    font-size: .95rem;
+    line-height: 1.5;
+    color: var(--text-main);
+    background-color: var(--input-bg);
+    border: 1px solid var(--input-border);
+    border-radius: 10px;
+    transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+.page-content form :is(
+    input:not([type="checkbox"], [type="radio"], [type="file"], [type="hidden"], [type="submit"], [type="button"], [type="reset"], [type="range"], [type="color"]),
+    select,
+    textarea
+):not(.form-control, .form-select):focus {
+    outline: 0;
+    border-color: var(--brand-emerald);
+    box-shadow: 0 0 0 .22rem rgba(16, 185, 129, .16);
+}
+
+.page-content form textarea:not(.form-control) {
+    min-height: 90px;
+    resize: vertical;
+}
+
+.page-content form input[type="file"]:not(.form-control) {
+    display: block;
+    width: 100%;
+    padding: .5rem;
+    font-size: .9rem;
+    color: var(--text-muted);
+    background: var(--input-bg);
+    border: 1px dashed var(--input-border);
+    border-radius: 10px;
+}
+
+.page-content form input[type="file"]::file-selector-button {
+    margin-right: 12px;
+    padding: .4rem .85rem;
+    border: 0;
+    border-radius: 8px;
+    background: var(--primary-light);
+    color: var(--brand-700);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.page-content form input[type="checkbox"]:not(.form-check-input) {
+    width: 1.1rem;
+    height: 1.1rem;
+    accent-color: var(--brand-emerald-dark);
+    vertical-align: middle;
+    cursor: pointer;
+}
+
+.check-field {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: .55rem .85rem;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    background: var(--table-head-bg);
+    cursor: pointer;
+    font-weight: 500;
+}
+
+/* ---------- Page header extras ---------- */
+
+.page-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+/* ---------- Filter card ---------- */
+
+.filter-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    box-shadow: var(--card-shadow);
+    padding: 14px;
+    margin-bottom: 16px;
+}
+
+.filter-card .input-group-text {
+    background: var(--table-head-bg);
+    border-color: var(--input-border);
+    color: var(--text-muted);
+    border-radius: 10px 0 0 10px;
+}
+
+.filter-card .input-group > .form-control {
+    border-radius: 0 10px 10px 0;
+}
+
+/* ---------- Table cells ---------- */
+
+.cell-product {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 200px;
+}
+
+.thumb {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    object-fit: cover;
+    border: 1px solid var(--border-color);
+}
+
+.thumb-empty {
+    display: grid;
+    place-items: center;
+    background: var(--primary-light);
+    color: var(--brand-700);
+    font-size: 18px;
+}
+
+.cell-title {
+    display: block;
+    font-weight: 600;
+    color: var(--text-main);
+    line-height: 1.25;
+}
+
+a.cell-title:hover {
+    color: var(--brand-700);
+}
+
+.cell-sub {
+    display: block;
+    margin-top: 2px;
+    font-size: 11.5px;
+    color: var(--text-muted);
+}
+
+.panel-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px 18px;
+    border-top: 1px solid var(--border-color);
+    font-size: 12.5px;
+    color: var(--text-muted);
+}
+
+.panel-footer .pagination {
+    margin: 0;
+}
+
+.panel-body {
+    padding: 22px;
+}
+
+/* ---------- Row action icons (View / Edit / Delete) ---------- */
+
+.row-actions {
+    display: flex;
+    gap: 6px;
+    flex-wrap: nowrap;
+}
+
+.action-btn {
+    --tone: #0f766e;
+    width: 34px;
+    height: 34px;
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+    border-radius: 9px;
+    border: 1px solid var(--border-color);
+    background: var(--primary-light);
+    color: var(--tone);
+    font-size: 15px;
+    line-height: 1;
+    transition: background .18s ease, color .18s ease, transform .18s ease, box-shadow .18s ease;
+}
+
+@supports (background: color-mix(in srgb, red 10%, transparent)) {
+    .action-btn {
+        border-color: color-mix(in srgb, var(--tone) 28%, transparent);
+        background: color-mix(in srgb, var(--tone) 10%, transparent);
+    }
+}
+
+.action-btn:hover {
+    background: var(--tone);
+    border-color: var(--tone);
+    color: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgba(15, 40, 38, .2);
+}
+
+.action-btn.view   { --tone: #0f766e; }
+.action-btn.edit   { --tone: #d97706; }
+.action-btn.delete { --tone: #e11d48; }
+
+[data-bs-theme="dark"] .action-btn.view   { --tone: #2dd4bf; }
+[data-bs-theme="dark"] .action-btn.edit   { --tone: #fbbf24; }
+[data-bs-theme="dark"] .action-btn.delete { --tone: #fb7185; }
+
+[data-bs-theme="dark"] .action-btn:hover {
+    color: #062f2c;
+}
+
+/* ---------- Detail pages ---------- */
+
+.detail-image {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+}
+
+.detail-image-empty {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    background: var(--primary-light);
+    color: var(--brand-700);
+    font-size: 54px;
+}
+
+.info-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 11px 0;
+    border-bottom: 1px dashed var(--border-color);
+}
+
+.info-row:last-child {
+    border-bottom: 0;
+}
+
+.info-label {
+    color: var(--text-muted);
+    font-size: 13px;
+}
+
+.info-value {
+    font-weight: 600;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+/* ---------- Confirm (delete) pages ---------- */
+
+.confirm-card {
+    max-width: 580px;
+    margin: 24px auto;
+    text-align: center;
+}
+
+.confirm-icon {
+    width: 72px;
+    height: 72px;
+    margin: 0 auto 14px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    font-size: 32px;
+    background: rgba(225, 29, 72, .12);
+    color: #e11d48;
+}
+
+.confirm-icon.warn {
+    background: rgba(245, 158, 11, .16);
+    color: #d97706;
+}
+
+.confirm-title {
+    font-size: 21px;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.confirm-text {
+    color: var(--text-muted);
+    margin-bottom: 18px;
+}
+
+.blocker-list {
+    text-align: left;
+    margin: 0 0 20px;
+    padding: 14px 16px 14px 34px;
+    border-radius: 12px;
+    background: rgba(245, 158, 11, .12);
+    border: 1px solid rgba(245, 158, 11, .35);
+    color: var(--text-main);
+}
+
+.blocker-list li + li {
+    margin-top: 4px;
+}
+
+.confirm-actions {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 575.98px) {
+    .panel-body {
+        padding: 16px;
+    }
+
+    .action-btn {
+        width: 38px;
+        height: 38px;
+    }
+
+    .page-actions {
+        width: 100%;
+    }
+
+    .page-actions .btn {
+        flex: 1;
+    }
+
+    .info-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
+    }
+
+    .info-value {
+        text-align: left;
+    }
+}

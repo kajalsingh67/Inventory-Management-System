@@ -1,0 +1,116 @@
+﻿{% extends "base.html" %}
+{% block title %}Create Purchase | StockFlow{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <h2 class="fw-bold mb-1">Create Purchase</h2>
+    <p class="text-muted mb-4">Add products received from your supplier.</p>
+
+    <form method="post">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+        <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body">
+                <h5 class="fw-bold mb-3">Purchase Information</h5>
+                <div class="row g-3">
+                    {% for field in form %}
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">{{ field.label }}</label>
+                        {{ field }}
+                        {% for error in field.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0">Purchase Items</h5>
+                    <button type="button" class="btn btn-sm btn-outline-primary" id="add-item">
+                        <i class="bi bi-plus-lg"></i> Add Product
+                    </button>
+                </div>
+
+                {{ formset.management_form }}
+                {% if formset.non_form_errors %}
+                <div class="alert alert-danger">{{ formset.non_form_errors }}</div>
+                {% endif %}
+
+                <div id="items-container">
+                    {% for item_form in formset %}
+                    <div class="row g-2 mb-3 item-row border-bottom pb-3">
+                        {% for hidden in item_form.hidden_fields %}{{ hidden }}{% endfor %}
+                        {% for field in item_form.visible_fields %}
+                        <div class="col-md">
+                            <label class="form-label small">{{ field.label }}</label>
+                            {{ field }}
+                            {% for error in field.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        {% endfor %}
+                        <div class="col-auto d-flex align-items-end">
+                            <button type="button" class="btn btn-outline-danger remove-item">Remove</button>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <template id="empty-form-template">
+                    <div class="row g-2 mb-3 item-row border-bottom pb-3">
+                        {% for hidden in formset.empty_form.hidden_fields %}{{ hidden }}{% endfor %}
+                        {% for field in formset.empty_form.visible_fields %}
+                        <div class="col-md">
+                            <label class="form-label small">{{ field.label }}</label>
+                            {{ field }}
+                        </div>
+                        {% endfor %}
+                        <div class="col-auto d-flex align-items-end">
+                            <button type="button" class="btn btn-outline-danger remove-item">Remove</button>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Save Purchase</button>
+        <a href="{% url 'transactions:purchase_list' %}" class="btn btn-light">Cancel</a>
+    </form>
+</div>
+
+<script>
+(function () {
+    const container = document.getElementById("items-container");
+    const template = document.getElementById("empty-form-template");
+    const totalForms = document.getElementById("id_items-TOTAL_FORMS");
+
+    document.getElementById("add-item").addEventListener("click", function () {
+        const index = parseInt(totalForms.value, 10);
+        const html = template.innerHTML.replace(/__prefix__/g, index);
+        container.insertAdjacentHTML("beforeend", html);
+        totalForms.value = index + 1;
+    });
+
+    container.addEventListener("click", function (event) {
+        if (event.target.classList.contains("remove-item")) {
+            const row = event.target.closest(".item-row");
+            const deleteInput = row.querySelector('input[name$="-DELETE"]');
+            if (deleteInput) {
+                deleteInput.checked = true;
+                row.style.display = "none";
+            } else {
+                row.remove();
+            }
+        }
+    });
+})();
+</script>
+{% endblock %}

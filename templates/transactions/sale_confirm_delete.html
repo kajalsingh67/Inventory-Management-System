@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Delete Sale | StockFlow{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-7 col-lg-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4 text-center">
+
+                    <div class="mb-3 text-danger">
+                        <i class="bi bi-exclamation-triangle-fill" style="font-size: 3rem;"></i>
+                    </div>
+
+                    <h3 class="fw-bold mb-2">Delete Sale?</h3>
+
+                    <p class="text-muted mb-4">
+                        Are you sure you want to delete sale
+                        <strong>{{ sale.invoice_number }}</strong>?
+                        This action cannot be undone.
+                    </p>
+
+                    <div class="alert alert-warning text-start">
+                        <strong>Note:</strong> Deleting this sale will restore its sold stock to the warehouse.
+                    </div>
+
+                    <form method="post">
+                        {% csrf_token %}
+
+                        <a href="{% url 'transactions:sale_detail' sale.pk %}"
+                           class="btn btn-light border px-4">
+                            Cancel
+                        </a>
+
+                        <button type="submit" class="btn btn-danger px-4">
+                            <i class="bi bi-trash3 me-1"></i> Delete Sale
+                        </button>
+                    </form>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

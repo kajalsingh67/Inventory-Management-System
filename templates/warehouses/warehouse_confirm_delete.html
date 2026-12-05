@@ -1,0 +1,26 @@
+﻿{% extends "base.html" %}
+{% block title %}Delete Warehouse | StockFlow{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="card border-0 shadow-sm mx-auto" style="max-width:550px;">
+        <div class="card-body p-4 text-center">
+            <div class="mb-3 text-danger">
+                <i class="bi bi-exclamation-triangle display-3"></i>
+            </div>
+            <h3 class="fw-bold">Delete Warehouse?</h3>
+            <p class="text-muted">
+                Are you sure you want to delete
+                <strong>{{ warehouse.name }}</strong>?
+            </p>
+            <p class="small text-muted">Warehouses containing stock or movement records cannot be deleted.</p>
+
+            <form method="post">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger">Yes, Delete</button>
+                <a href="{% url 'warehouses:warehouse_list' %}" class="btn btn-light">Cancel</a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

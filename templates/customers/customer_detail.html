@@ -1,0 +1,60 @@
+﻿{% extends "base.html" %}
+{% block title %}Customer Details | StockFlow{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold">Customer Details</h2>
+            <p class="text-muted mb-0">Complete customer information.</p>
+        </div>
+        <a href="{% url 'customers:customer_list' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Back
+        </a>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+            <h4 class="fw-bold mb-4">{{ customer.name }}</h4>
+
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <strong>Email</strong>
+                    <p>{{ customer.email|default:"—" }}</p>
+                </div>
+                <div class="col-md-6">
+                    <strong>Phone</strong>
+                    <p>{{ customer.phone|default:"—" }}</p>
+                </div>
+                <div class="col-md-6">
+                    <strong>Tax Number</strong>
+                    <p>{{ customer.tax_number|default:"—" }}</p>
+                </div>
+                <div class="col-md-6">
+                    <strong>Status</strong>
+                    <p>
+                        {% if customer.is_active %}
+                            <span class="badge bg-success">Active</span>
+                        {% else %}
+                            <span class="badge bg-secondary">Inactive</span>
+                        {% endif %}
+                    </p>
+                </div>
+                <div class="col-md-6">
+                    <strong>Address</strong>
+                    <p>{{ customer.address|default:"—" }}</p>
+                </div>
+                <div class="col-md-6">
+                    <strong>Notes</strong>
+                    <p>{{ customer.notes|default:"—" }}</p>
+                </div>
+            </div>
+
+            <a href="{% url 'customers:customer_update' customer.pk %}"
+               class="btn btn-primary mt-3">
+                <i class="bi bi-pencil-square"></i> Edit Customer
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

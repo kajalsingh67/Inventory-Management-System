@@ -1,0 +1,294 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Dashboard | StockFlow{% endblock %}
+
+{% block content %}
+
+<!-- PAGE HEADING -->
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Dashboard</h1>
+        <p class="page-subtitle">Welcome back, {{ request.user.username }}! 👋</p>
+    </div>
+
+    <div class="date-chip">
+        <i class="bi bi-calendar3"></i>
+        {% now "d M Y" %}
+    </div>
+</div>
+
+<!-- SUMMARY TILES -->
+
+<div class="stats-grid">
+
+    <div class="stat-tile">
+        <div class="stat-tile-top">
+            <span class="stat-tile-label">Total Products</span>
+            <div class="stat-tile-icon tone-teal"><i class="bi bi-box-seam"></i></div>
+        </div>
+        <div class="stat-tile-value">{{ total_products }}</div>
+        <small class="stat-tile-note">Active products</small>
+    </div>
+
+    <div class="stat-tile">
+        <div class="stat-tile-top">
+            <span class="stat-tile-label">Categories</span>
+            <div class="stat-tile-icon tone-emerald"><i class="bi bi-tags"></i></div>
+        </div>
+        <div class="stat-tile-value">{{ total_categories }}</div>
+        <small class="stat-tile-note">Product categories</small>
+    </div>
+
+    <div class="stat-tile">
+        <div class="stat-tile-top">
+            <span class="stat-tile-label">Suppliers</span>
+            <div class="stat-tile-icon tone-cyan"><i class="bi bi-truck"></i></div>
+        </div>
+        <div class="stat-tile-value">{{ total_suppliers }}</div>
+        <small class="stat-tile-note">Active suppliers</small>
+    </div>
+
+    <div class="stat-tile">
+        <div class="stat-tile-top">
+            <span class="stat-tile-label">Customers</span>
+            <div class="stat-tile-icon tone-sky"><i class="bi bi-people"></i></div>
+        </div>
+        <div class="stat-tile-value">{{ total_customers }}</div>
+        <small class="stat-tile-note">Active customers</small>
+    </div>
+
+    <div class="stat-tile">
+        <div class="stat-tile-top">
+            <span class="stat-tile-label">Warehouses</span>
+            <div class="stat-tile-icon tone-slate"><i class="bi bi-building"></i></div>
+        </div>
+        <div class="stat-tile-value">{{ total_warehouses }}</div>
+        <small class="stat-tile-note">Active warehouses</small>
+    </div>
+
+    <div class="stat-tile">
+        <div class="stat-tile-top">
+            <span class="stat-tile-label">Total Stock</span>
+            <div class="stat-tile-icon tone-teal"><i class="bi bi-boxes"></i></div>
+        </div>
+        <div class="stat-tile-value">{{ total_stock }}</div>
+        <small class="stat-tile-note">Units in inventory</small>
+    </div>
+
+    <div class="stat-tile">
+        <div class="stat-tile-top">
+            <span class="stat-tile-label">Low Stock Alerts</span>
+            <div class="stat-tile-icon tone-rose"><i class="bi bi-exclamation-triangle"></i></div>
+        </div>
+        <div class="stat-tile-value text-danger">{{ low_stock_count }}</div>
+        <small class="stat-tile-note">Products needing attention ⚠️</small>
+    </div>
+
+    <div class="stat-tile">
+        <div class="stat-tile-top">
+            <span class="stat-tile-label">Notifications</span>
+            <div class="stat-tile-icon tone-amber"><i class="bi bi-bell"></i></div>
+        </div>
+        <div class="stat-tile-value">{{ unread_notifications }}</div>
+        <small class="stat-tile-note">Unread notifications</small>
+    </div>
+
+</div>
+
+<!-- RECENT MOVEMENTS AND QUICK OVERVIEW -->
+
+<div class="row g-3">
+
+    <!-- RECENT STOCK MOVEMENTS -->
+
+    <div class="col-12 col-xl-8">
+        <div class="panel">
+
+            <div class="panel-header">
+                <h5><i class="bi bi-arrow-left-right"></i> Recent Stock Movements</h5>
+                <a href="{% url 'warehouses:movement_list' %}" class="panel-link">View all</a>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Warehouse</th>
+                            <th>Movement</th>
+                            <th>Quantity</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for movement in recent_movements %}
+                        <tr>
+                            <td class="fw-semibold">{{ movement.product.name }}</td>
+
+                            <td>{{ movement.warehouse.name }}</td>
+
+                            <td>
+                                <span class="badge
+                                    {% if movement.movement_type == 'in' or movement.movement_type == 'transfer_in' %}
+                                        bg-success
+                                    {% elif movement.movement_type == 'out' or movement.movement_type == 'transfer_out' %}
+                                        bg-danger
+                                    {% else %}
+                                        bg-warning text-dark
+                                    {% endif %}">
+                                    {{ movement.get_movement_type_display }}
+                                </span>
+                            </td>
+
+                            <td class="fw-semibold">{{ movement.quantity }}</td>
+
+                            <td>{{ movement.created_at|date:"d M Y" }}</td>
+                        </tr>
+
+                        {% empty %}
+                        <tr>
+                            <td colspan="5">
+                                <div class="empty-state">
+                                    <i class="bi bi-inbox"></i>
+                                    No stock movements yet 📦
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- PURCHASE & SALES AMOUNT -->
+
+    <div class="col-12 col-xl-4">
+        <div class="panel h-100">
+
+            <div class="panel-header">
+                <h5><i class="bi bi-pie-chart"></i> Purchase, Sales & Stock Value</h5>
+            </div>
+
+            <div class="p-3">
+
+                <div class="d-flex justify-content-center align-items-center">
+                    <div class="position-relative" style="width:170px; height:170px;">
+
+                        <canvas id="purchaseSalesChart"></canvas>
+
+                        <div class="position-absolute top-50 start-50 translate-middle text-center">
+                            <small class="text-muted d-block">Total Business Value</small>
+                            <strong style="font-size:16px;">
+                                ₹{{ combined_total|floatformat:0 }}
+                            </strong>
+
+
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="mt-4">
+
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span>
+                            <span class="badge rounded-pill" style="background:#3b82f6;">&nbsp;</span>
+                            Purchases
+                        </span>
+                        <strong>₹{{ purchase_total|floatformat:2 }}</strong>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span>
+                            <span class="badge rounded-pill" style="background:#10b981;">&nbsp;</span>
+                            Sales
+                        </span>
+                        <strong>₹{{ sales_total|floatformat:2 }}</strong>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mt-3">
+                        <span>
+                            <span class="badge rounded-pill" style="background:#F59E0B;">&nbsp;</span>
+                            Available Stock
+                        </span>
+
+                        <strong>₹{{ stock_value|floatformat:2 }}</strong>
+                    </div>
+
+
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    {{ purchase_total|json_script:"purchase-data" }}
+    {{ sales_total|json_script:"sales-data" }}
+
+    {{ purchase_total|json_script:"purchase-data" }}
+    {{ sales_total|json_script:"sales-data" }}
+    {{ stock_value|json_script:"stock-data" }}
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const purchaseAmount = JSON.parse(
+                document.getElementById("purchase-data").textContent
+            );
+
+            const salesAmount = JSON.parse(
+                document.getElementById("sales-data").textContent
+            );
+
+            const stockAmount = JSON.parse(
+                document.getElementById("stock-data").textContent
+            );
+
+            const ctx = document.getElementById("purchaseSalesChart");
+
+            new Chart(ctx, {
+                type: "doughnut",
+
+                data: {
+                    labels: ["Purchases", "Sales", "Available Stock"],
+
+                    datasets: [{
+                        data: [purchaseAmount, salesAmount, stockAmount],
+                        backgroundColor: [
+                            "#6366F1",
+                            "#10B981",
+                            "#F59E0B"
+                        ],
+                        borderWidth: 0,
+                        hoverOffset: 7
+                    }]
+                },
+
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: "72%",
+
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+
+        });
+    </script>
+
+</div>
+
+{% endblock %}

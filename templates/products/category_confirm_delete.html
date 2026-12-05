@@ -1,0 +1,51 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Delete Category | StockFlow{% endblock %}
+
+{% block content %}
+
+<div class="panel confirm-card">
+    <div class="panel-body">
+
+        {% if products_count %}
+        <div class="confirm-icon warn"><i class="bi bi-shield-exclamation"></i></div>
+        <h2 class="confirm-title">This category cannot be deleted</h2>
+        <p class="confirm-text">
+            <strong>{{ category.name }}</strong> still contains
+            <strong>{{ products_count }}</strong> product{{ products_count|pluralize }}.
+            Move those products to another category (or delete them) first.
+            If you no longer use this category, mark it as <strong>Inactive</strong> instead.
+        </p>
+
+        <div class="confirm-actions">
+            {% url 'products:product_list' as products_url %}
+            <a href="{{ products_url }}?category={{ category.pk }}" class="btn btn-primary">
+                <i class="bi bi-eye"></i> View Products
+            </a>
+            <a href="{% url 'products:category_update' category.pk %}" class="btn btn-light">
+                <i class="bi bi-pencil-square"></i> Edit Category
+            </a>
+            <a href="{% url 'products:category_list' %}" class="btn btn-light">Back</a>
+        </div>
+
+        {% else %}
+        <div class="confirm-icon"><i class="bi bi-trash3"></i></div>
+        <h2 class="confirm-title">Delete this category?</h2>
+        <p class="confirm-text">
+            Are you sure you want to delete <strong>{{ category.name }}</strong>?
+            This action cannot be undone.
+        </p>
+
+        <form method="post" class="confirm-actions">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">
+                <i class="bi bi-trash3"></i> Yes, Delete
+            </button>
+            <a href="{% url 'products:category_list' %}" class="btn btn-light">Cancel</a>
+        </form>
+        {% endif %}
+
+    </div>
+</div>
+
+{% endblock %}

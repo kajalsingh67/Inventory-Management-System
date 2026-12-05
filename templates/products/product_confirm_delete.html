@@ -1,0 +1,57 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Delete Product | StockFlow{% endblock %}
+
+{% block content %}
+
+<div class="panel confirm-card">
+    <div class="panel-body">
+
+        {% if blockers %}
+        <div class="confirm-icon warn"><i class="bi bi-shield-exclamation"></i></div>
+        <h2 class="confirm-title">This product cannot be deleted</h2>
+        <p class="confirm-text">
+            <strong>{{ product.name }}</strong> is already used in your inventory records:
+        </p>
+
+        <ul class="blocker-list">
+            {% for label, count in blockers %}
+            <li><strong>{{ count }}</strong> {{ label }}</li>
+            {% endfor %}
+        </ul>
+
+        <p class="confirm-text">
+            Deleting it would break your stock and transaction history.
+            If you no longer sell this product, mark it as <strong>Inactive</strong> instead.
+        </p>
+
+        <div class="confirm-actions">
+            <a href="{% url 'products:product_update' product.pk %}" class="btn btn-primary">
+                <i class="bi bi-pencil-square"></i> Edit Product
+            </a>
+            <a href="{% url 'products:product_detail' product.pk %}" class="btn btn-light">
+                <i class="bi bi-arrow-left"></i> Back
+            </a>
+        </div>
+
+        {% else %}
+        <div class="confirm-icon"><i class="bi bi-trash3"></i></div>
+        <h2 class="confirm-title">Delete this product?</h2>
+        <p class="confirm-text">
+            Are you sure you want to delete <strong>{{ product.name }}</strong>?
+            This action cannot be undone.
+        </p>
+
+        <form method="post" class="confirm-actions">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">
+                <i class="bi bi-trash3"></i> Yes, Delete
+            </button>
+            <a href="{% url 'products:product_list' %}" class="btn btn-light">Cancel</a>
+        </form>
+        {% endif %}
+
+    </div>
+</div>
+
+{% endblock %}

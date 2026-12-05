@@ -1,0 +1,218 @@
+{% extends "base.html" %}
+
+{% block title %}{{ product.name }} | StockFlow{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">{{ product.name }}</h1>
+        <p class="page-subtitle">SKU {{ product.sku }} · {{ product.category.name }}</p>
+    </div>
+    <div class="page-actions">
+        <a href="{% url 'products:product_update' product.pk %}" class="btn btn-primary">
+            <i class="bi bi-pencil-square"></i> Edit
+        </a>
+        <a href="{% url 'products:product_delete' product.pk %}" class="btn btn-outline-danger">
+            <i class="bi bi-trash3"></i> Delete
+        </a>
+        <a href="{% url 'products:product_list' %}" class="btn btn-light">
+            <i class="bi bi-arrow-left"></i> Back
+        </a>
+    </div>
+</div>
+
+<div class="row g-3">
+
+    <!-- LEFT: IMAGE AND DETAILS -->
+    <div class="col-lg-4">
+        <div class="panel">
+            <div class="panel-body">
+
+                {% if product.image %}
+                <img src="{{ product.image.url }}" alt="{{ product.name }}" class="detail-image mb-3">
+                {% else %}
+                <div class="detail-image-empty mb-3"><i class="bi bi-box-seam"></i></div>
+                {% endif %}
+
+                <div class="info-row">
+                    <span class="info-label">Status</span>
+                    <span class="info-value">
+                        {% if product.is_active %}
+                        <span class="badge bg-success">Active</span>
+                        {% else %}
+                        <span class="badge bg-secondary">Inactive</span>
+                        {% endif %}
+                    </span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Category</span>
+                    <span class="info-value">{{ product.category.name }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Supplier</span>
+                    <span class="info-value">{{ product.supplier|default:"—" }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Unit</span>
+                    <span class="info-value">{{ product.get_unit_display }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Barcode</span>
+                    <span class="info-value">{{ product.barcode|default:"—" }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Minimum stock</span>
+                    <span class="info-value">{{ product.minimum_stock }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Expiry date</span>
+                    <span class="info-value">{{ product.expiry_date|date:"d M Y"|default:"—" }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Added on</span>
+                    <span class="info-value">{{ product.created_at|date:"d M Y" }}</span>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- RIGHT: NUMBERS, STOCK, MOVEMENTS -->
+    <div class="col-lg-8">
+
+        <div class="row g-3 mb-3">
+            <div class="col-6 col-md-4">
+                <div class="stat-tile">
+                    <div class="stat-tile-top">
+                        <span class="stat-tile-label">Purchase Price</span>
+                        <div class="stat-tile-icon tone-slate"><i class="bi bi-cart-plus"></i></div>
+                    </div>
+                    <div class="stat-tile-value">₹{{ product.purchase_price }}</div>
+                    <small class="stat-tile-note">Per {{ product.get_unit_display|lower }}</small>
+                </div>
+            </div>
+            <div class="col-6 col-md-4">
+                <div class="stat-tile">
+                    <div class="stat-tile-top">
+                        <span class="stat-tile-label">Selling Price</span>
+                        <div class="stat-tile-icon tone-emerald"><i class="bi bi-receipt"></i></div>
+                    </div>
+                    <div class="stat-tile-value">₹{{ product.selling_price }}</div>
+                    <small class="stat-tile-note">Per {{ product.get_unit_display|lower }}</small>
+                </div>
+            </div>
+            <div class="col-12 col-md-4">
+                <div class="stat-tile">
+                    <div class="stat-tile-top">
+                        <span class="stat-tile-label">Total Stock</span>
+                        <div class="stat-tile-icon {% if product.total_stock <= product.minimum_stock %}tone-rose{% else %}tone-teal{% endif %}">
+                            <i class="bi bi-boxes"></i>
+                        </div>
+                    </div>
+                    <div class="stat-tile-value">{{ product.total_stock }}</div>
+                    <small class="stat-tile-note">
+                        {% if product.total_stock == 0 %}Out of stock
+                        {% elif product.total_stock <= product.minimum_stock %}Low stock
+                        {% else %}In stock{% endif %}
+                    </small>
+                </div>
+            </div>
+        </div>
+
+        {% if product.description %}
+        <div class="panel mb-3">
+            <div class="panel-header">
+                <h5><i class="bi bi-card-text"></i> Description</h5>
+            </div>
+            <div class="panel-body">{{ product.description|linebreaksbr }}</div>
+        </div>
+        {% endif %}
+
+        <div class="panel mb-3">
+            <div class="panel-header">
+                <h5><i class="bi bi-building"></i> Stock by Warehouse</h5>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Warehouse</th>
+                            <th>Quantity</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for record in stock_records %}
+                        <tr>
+                            <td>
+                                <a href="{% url 'warehouses:warehouse_stock' record.warehouse.pk %}" class="cell-title">
+                                    {{ record.warehouse.name }}
+                                </a>
+                            </td>
+                            <td class="fw-semibold">{{ record.quantity }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="2">
+                                <div class="empty-state">
+                                    <i class="bi bi-inbox"></i>
+                                    No stock in any warehouse yet.
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-header">
+                <h5><i class="bi bi-arrow-left-right"></i> Recent Stock Movements</h5>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Movement</th>
+                            <th>Warehouse</th>
+                            <th>Quantity</th>
+                            <th>Reference</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for movement in movements %}
+                        <tr>
+                            <td>
+                                <span class="badge
+                                    {% if movement.movement_type == 'in' or movement.movement_type == 'transfer_in' %}bg-success
+                                    {% elif movement.movement_type == 'out' or movement.movement_type == 'transfer_out' %}bg-danger
+                                    {% else %}bg-warning{% endif %}">
+                                    {{ movement.get_movement_type_display }}
+                                </span>
+                            </td>
+                            <td>{{ movement.warehouse.name }}</td>
+                            <td class="fw-semibold">{{ movement.quantity }}</td>
+                            <td>{{ movement.reference|default:"—" }}</td>
+                            <td>{{ movement.created_at|date:"d M Y" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5">
+                                <div class="empty-state">
+                                    <i class="bi bi-inbox"></i>
+                                    No stock movements for this product yet.
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

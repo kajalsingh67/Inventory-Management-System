@@ -1,0 +1,70 @@
+﻿{% extends "base.html" %}
+{% block title %}Purchase Report | StockFlow{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold">Purchase Report</h2>
+            <p class="text-muted mb-0">View purchase transactions and expenses.</p>
+        </div>
+        <a href="{% url 'reports:dashboard' %}" class="btn btn-outline-secondary">Back to Reports</a>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4"><div class="card border-0 shadow-sm"><div class="card-body">
+            <p class="text-muted mb-1">Total Invoices</p>
+            <h3 class="fw-bold">{{ report_count }}</h3>
+        </div></div></div>
+        <div class="col-md-4"><div class="card border-0 shadow-sm"><div class="card-body">
+            <p class="text-muted mb-1">Total Purchases</p>
+            <h3 class="fw-bold">₹{{ total_amount|floatformat:2 }}</h3>
+        </div></div></div>
+        <div class="col-md-4"><div class="card border-0 shadow-sm"><div class="card-body">
+            <p class="text-muted mb-1">Amount Paid</p>
+            <h3 class="fw-bold">₹{{ total_paid|floatformat:2 }}</h3>
+        </div></div></div>
+    </div>
+
+    <div class="card border-0 shadow-sm"><div class="card-body">
+        <form method="get" class="row g-2 mb-3">
+            <div class="col-md-4">
+                <label class="form-label">From Date</label>
+                <input type="date" name="date_from" value="{{ date_from|date:'Y-m-d' }}" class="form-control">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">To Date</label>
+                <input type="date" name="date_to" value="{{ date_to|date:'Y-m-d' }}" class="form-control">
+            </div>
+            <div class="col-md-4 d-flex align-items-end gap-2">
+                <button class="btn btn-primary">Filter</button>
+                <a href="{% url 'reports:purchases' %}" class="btn btn-outline-secondary">Reset</a>
+            </div>
+        </form>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead><tr>
+                    <th>Invoice</th><th>Supplier</th><th>Warehouse</th>
+                    <th>Date</th><th>Total</th><th>Paid</th><th>Status</th>
+                </tr></thead>
+                <tbody>
+                {% for purchase in purchases %}
+                    <tr>
+                        <td>{{ purchase.invoice_number }}</td>
+                        <td>{{ purchase.supplier }}</td>
+                        <td>{{ purchase.warehouse.name }}</td>
+                        <td>{{ purchase.purchase_date|date:"d M Y" }}</td>
+                        <td>₹{{ purchase.grand_total|floatformat:2 }}</td>
+                        <td>₹{{ purchase.amount_paid|floatformat:2 }}</td>
+                        <td>{{ purchase.get_payment_status_display }}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="7" class="text-center text-muted py-4">No purchases found.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div></div>
+</div>
+{% endblock %}

@@ -1,0 +1,106 @@
+﻿{% extends "base.html" %}
+{% block title %}Purchase Invoice | StockFlow{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold">Purchase Invoice</h2>
+        <div>
+            <button onclick="window.print()" class="btn btn-primary">
+                <i class="bi bi-printer"></i> Print Invoice
+            </button>
+            <a href="{% url 'transactions:purchase_list' %}" class="btn btn-light">Back</a>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm" id="invoice">
+        <div class="card-body p-4">
+            <div class="d-flex justify-content-between mb-4">
+                <div>
+                    <h2 class="fw-bold">StockFlow</h2>
+                    <p class="text-muted">Inventory Management System</p>
+                    <h5>Purchase Invoice</h5>
+                </div>
+                <div class="text-end">
+                    <h5>{{ purchase.invoice_number }}</h5>
+                    <p>Date: {{ purchase.purchase_date|date:"d M Y" }}</p>
+                </div>
+            </div>
+
+            <hr>
+
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <strong>Supplier:</strong>
+                    <p>{{ purchase.supplier.name }}</p>
+                    <p>{{ purchase.supplier.phone }}</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <strong>Warehouse:</strong>
+                    <p>{{ purchase.warehouse.name }}</p>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-bordered">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Quantity</th>
+                            <th>Unit Price</th>
+                            <th>Discount</th>
+                            <th>GST %</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in purchase.items.all %}
+                        <tr>
+                            <td>{{ item.product.name }}</td>
+                            <td>{{ item.quantity }}</td>
+                            <td>₹{{ item.unit_price }}</td>
+                            <td>₹{{ item.discount }}</td>
+                            <td>{{ item.tax_rate }}%</td>
+                            <td>₹{{ item.line_total|floatformat:2 }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="row justify-content-end">
+                <div class="col-md-5">
+                    <div class="d-flex justify-content-between border-bottom py-2">
+                        <strong>Grand Total</strong>
+                        <strong>₹{{ purchase.grand_total|floatformat:2 }}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between py-2">
+                        Amount Paid <span>₹{{ purchase.amount_paid }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between py-2">
+                        Balance Due <strong>₹{{ purchase.balance_due|floatformat:2 }}</strong>
+                    </div>
+                    <div class="py-2">
+                        Payment Status:
+                        <span class="badge bg-primary">{{ purchase.get_payment_status_display }}</span>
+                    </div>
+                </div>
+            </div>
+
+            {% if purchase.notes %}
+            <hr>
+            <strong>Notes:</strong>
+            <p>{{ purchase.notes }}</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+@media print {
+    body * { visibility: hidden; }
+    #invoice, #invoice * { visibility: visible; }
+    #invoice { position: absolute; left: 0; top: 0; width: 100%; }
+}
+</style>
+{% endblock %}

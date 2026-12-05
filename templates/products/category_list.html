@@ -1,0 +1,105 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Categories | StockFlow{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Categories</h1>
+        <p class="page-subtitle">Organize your products by category.</p>
+    </div>
+    <a href="{% url 'products:category_create' %}" class="btn btn-primary">
+        <i class="bi bi-plus-lg"></i> Add Category
+    </a>
+</div>
+
+<div class="filter-card">
+    <form method="get" class="row g-2">
+        <div class="col-md-8 col-lg-9">
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-search"></i></span>
+                <input type="text" name="q" value="{{ search }}"
+                       class="form-control" placeholder="Search categories">
+            </div>
+        </div>
+        <div class="col-md-4 col-lg-3 d-flex gap-2">
+            <button class="btn btn-primary flex-grow-1"><i class="bi bi-search"></i> Search</button>
+            <a href="{% url 'products:category_list' %}" class="btn btn-light" title="Reset">
+                <i class="bi bi-arrow-counterclockwise"></i>
+            </a>
+        </div>
+    </form>
+</div>
+
+<div class="panel">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Description</th>
+                    <th>Products</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for category in page_obj %}
+                <tr>
+                    <td class="fw-semibold">{{ category.name }}</td>
+                    <td>{{ category.description|default:"—"|truncatechars:60 }}</td>
+                    <td><span class="badge bg-primary">{{ category.products_count }}</span></td>
+                    <td>
+                        {% if category.is_active %}
+                        <span class="badge bg-success">Active</span>
+                        {% else %}
+                        <span class="badge bg-secondary">Inactive</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% url 'products:product_list' as view_url %}
+                        {% url 'products:category_update' category.pk as edit_url %}
+                        {% url 'products:category_delete' category.pk as delete_url %}
+                        {% with cid=category.pk|stringformat:"s" %}
+                        {% with view_query="?category="|add:cid %}
+                        {% include "partials/row_actions.html" with view_url=view_url view_query=view_query view_title="View products" edit_url=edit_url delete_url=delete_url %}
+                        {% endwith %}
+                        {% endwith %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5">
+                        <div class="empty-state">
+                            <i class="bi bi-tags"></i>
+                            No categories found.
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if page_obj.paginator.count %}
+    <div class="panel-footer">
+        <span>Showing {{ page_obj.start_index }}–{{ page_obj.end_index }} of {{ page_obj.paginator.count }} categories</span>
+        {% if page_obj.has_other_pages %}
+        <nav aria-label="Category pages">
+            <ul class="pagination pagination-sm">
+                {% if page_obj.has_previous %}
+                <li class="page-item"><a class="page-link" href="?q={{ search|urlencode }}&page={{ page_obj.previous_page_number }}">Previous</a></li>
+                {% endif %}
+                <li class="page-item active"><span class="page-link">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span></li>
+                {% if page_obj.has_next %}
+                <li class="page-item"><a class="page-link" href="?q={{ search|urlencode }}&page={{ page_obj.next_page_number }}">Next</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}

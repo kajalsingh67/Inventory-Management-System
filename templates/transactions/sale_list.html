@@ -1,0 +1,141 @@
+﻿{% extends "base.html" %}
+{% block title %}Sales | StockFlow{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold">Sales</h2>
+            <p class="text-muted mb-0">Manage sales invoices.</p>
+        </div>
+
+        <a href="{% url 'transactions:sale_create' %}" class="btn btn-primary">
+            <i class="bi bi-plus-lg"></i> New Sale
+        </a>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body">
+
+            <form method="get" class="mb-3">
+                <div class="input-group">
+                    <input type="text" name="q" class="form-control"
+                           placeholder="Search invoice or customer..."
+                           value="{{ query }}">
+
+                    <button class="btn btn-primary">Search</button>
+
+                    <a href="{% url 'transactions:sale_list' %}"
+                       class="btn btn-outline-secondary">Reset</a>
+                </div>
+            </form>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+
+                    <thead>
+                        <tr>
+                            <th>Invoice</th>
+                            <th>Customer</th>
+                            <th>Warehouse</th>
+                            <th>Date</th>
+                            <th>Total</th>
+                            <th>Payment</th>
+                            <th class="text-center">Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for sale in sales %}
+                        <tr>
+                            <td class="fw-semibold">{{ sale.invoice_number }}</td>
+
+                            <td>{{ sale.customer|default:"Walk-in Customer" }}</td>
+
+                            <td>{{ sale.warehouse.name }}</td>
+
+                            <td>{{ sale.sale_date|date:"d M Y" }}</td>
+
+                            <td>₹{{ sale.grand_total|floatformat:2 }}</td>
+
+                            <td>
+                                <span class="badge {% if sale.payment_status == 'paid' %}bg-success{% elif sale.payment_status == 'partial' %}bg-warning text-dark{% else %}bg-danger{% endif %}">
+                                    {{ sale.get_payment_status_display }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <div class="d-flex justify-content-center gap-2">
+
+                                    <a href="{% url 'transactions:sale_detail' sale.pk %}"
+                                       class="btn btn-sm btn-outline-primary d-inline-flex align-items-center justify-content-center"
+                                       style="width: 34px; height: 34px; padding: 0;"
+                                       title="View" aria-label="View">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+
+                                    <a href="{% url 'transactions:sale_edit' sale.pk %}"
+                                       class="btn btn-sm btn-outline-warning d-inline-flex align-items-center justify-content-center"
+                                       style="width: 34px; height: 34px; padding: 0;"
+                                       title="Edit" aria-label="Edit">
+                                        <i class="bi bi-pencil-square"></i>
+                                    </a>
+
+                                    <a href="{% url 'transactions:sale_delete' sale.pk %}"
+                                       class="btn btn-sm btn-outline-danger d-inline-flex align-items-center justify-content-center"
+                                       style="width: 34px; height: 34px; padding: 0;"
+                                       title="Delete" aria-label="Delete">
+                                        <i class="bi bi-trash3"></i>
+                                    </a>
+
+                                </div>
+                            </td>
+                        </tr>
+
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" class="text-center text-muted py-4">
+                                No sales found.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+            </div>
+
+            {% if page_obj.has_other_pages %}
+            <nav>
+                <ul class="pagination justify-content-end">
+
+                    {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link"
+                           href="?page={{ page_obj.previous_page_number }}&q={{ query }}">
+                            Previous
+                        </a>
+                    </li>
+                    {% endif %}
+
+                    <li class="page-item active">
+                        <span class="page-link">{{ page_obj.number }}</span>
+                    </li>
+
+                    {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link"
+                           href="?page={{ page_obj.next_page_number }}&q={{ query }}">
+                            Next
+                        </a>
+                    </li>
+                    {% endif %}
+
+                </ul>
+            </nav>
+            {% endif %}
+
+        </div>
+    </div>
+</div>
+{% endblock %}

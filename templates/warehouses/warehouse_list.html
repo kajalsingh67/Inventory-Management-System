@@ -1,0 +1,115 @@
+﻿{% extends "base.html" %}
+{% block title %}Warehouses | StockFlow{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold">Warehouses</h2>
+            <p class="text-muted mb-0">Manage your storage locations.</p>
+        </div>
+        <a href="{% url 'warehouses:warehouse_create' %}" class="btn btn-primary">
+            <i class="bi bi-plus-lg"></i> Add Warehouse
+        </a>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        <a href="{% url 'warehouses:stock_adjustment' %}" class="btn btn-outline-primary">Stock Adjustment</a>
+        <a href="{% url 'warehouses:stock_transfer' %}" class="btn btn-outline-primary">Stock Transfer</a>
+        <a href="{% url 'warehouses:movement_list' %}" class="btn btn-outline-secondary">Movement History</a>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body">
+            <form method="get" class="mb-3">
+                <div class="input-group">
+                    <input type="text" name="q" class="form-control"
+                           placeholder="Search warehouse..." value="{{ query }}">
+                    <button class="btn btn-primary">Search</button>
+                    <a href="{% url 'warehouses:warehouse_list' %}" class="btn btn-outline-secondary">Reset</a>
+                </div>
+            </form>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Warehouse</th>
+                            <th>Code</th>
+                            <th>Contact Person</th>
+                            <th>Phone</th>
+                            <th>Type</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for warehouse in warehouses %}
+                        <tr>
+                            <td class="fw-semibold">{{ warehouse.name }}</td>
+                            <td>{{ warehouse.code }}</td>
+                            <td>{{ warehouse.contact_person|default:"—" }}</td>
+                            <td>{{ warehouse.phone|default:"—" }}</td>
+                            <td>
+                                {% if warehouse.is_default %}
+                                    <span class="badge bg-primary">Default</span>
+                                {% else %}
+                                    <span class="badge bg-light text-dark">Regular</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if warehouse.is_active %}
+                                    <span class="badge bg-success">Active</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">Inactive</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="d-flex gap-1">
+                                    <a href="{% url 'warehouses:warehouse_stock' warehouse.pk %}"
+                                       class="btn btn-sm btn-outline-success" title="View Stock">
+                                        <i class="bi bi-box-seam"></i>
+                                    </a>
+                                    <a href="{% url 'warehouses:warehouse_update' warehouse.pk %}"
+                                       class="btn btn-sm btn-outline-primary" title="Edit">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <a href="{% url 'warehouses:warehouse_delete' warehouse.pk %}"
+                                       class="btn btn-sm btn-outline-danger" title="Delete">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" class="text-center py-4 text-muted">
+                                No warehouses found. Add your first warehouse.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% if page_obj.has_other_pages %}
+            <nav>
+                <ul class="pagination justify-content-end">
+                    {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ query }}">Previous</a>
+                    </li>
+                    {% endif %}
+                    <li class="page-item active"><span class="page-link">{{ page_obj.number }}</span></li>
+                    {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ query }}">Next</a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

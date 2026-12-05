@@ -1,0 +1,20 @@
+<div class="row-actions">
+    {% if view_url %}
+    <a href="{{ view_url }}{{ view_query }}" class="action-btn view"
+       title="{{ view_title|default:'View' }}" aria-label="{{ view_title|default:'View' }}">
+        <i class="bi bi-eye"></i>
+    </a>
+    {% endif %}
+
+    {% if edit_url %}
+    <a href="{{ edit_url }}" class="action-btn edit" title="Edit" aria-label="Edit">
+        <i class="bi bi-pencil-square"></i>
+    </a>
+    {% endif %}
+
+    {% if delete_url %}
+    <a href="{{ delete_url }}" class="action-btn delete" title="Delete" aria-label="Delete">
+        <i class="bi bi-trash3"></i>
+    </a>
+    {% endif %}
+</div>

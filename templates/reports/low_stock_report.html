@@ -1,0 +1,46 @@
+﻿{% extends "base.html" %}
+{% block title %}Low Stock Report | StockFlow{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold">Low Stock Report</h2>
+            <p class="text-muted mb-0">Products that need restocking.</p>
+        </div>
+        <a href="{% url 'reports:dashboard' %}" class="btn btn-outline-secondary">Back to Reports</a>
+    </div>
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <p class="text-muted mb-1">Low Stock Products</p>
+            <h3 class="fw-bold text-danger">{{ total_products }}</h3>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm"><div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead><tr>
+                    <th>Product</th><th>SKU</th><th>Category</th>
+                    <th>Available Stock</th><th>Minimum Stock</th><th>Status</th>
+                </tr></thead>
+                <tbody>
+                {% for product in products %}
+                    <tr>
+                        <td class="fw-semibold">{{ product.name }}</td>
+                        <td>{{ product.sku }}</td>
+                        <td>{{ product.category.name }}</td>
+                        <td>{{ product.current_stock }}</td>
+                        <td>{{ product.minimum_stock }}</td>
+                        <td><span class="badge bg-danger">Low Stock</span></td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="6" class="text-center text-success py-4">All products have sufficient stock.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div></div>
+</div>
+{% endblock %}

@@ -1,0 +1,53 @@
+﻿{% extends "base.html" %}
+{% block title %}Warehouse Form | StockFlow{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold">{% if warehouse %}Edit Warehouse{% else %}Add Warehouse{% endif %}</h2>
+            <p class="text-muted mb-0">Enter warehouse information.</p>
+        </div>
+        <a href="{% url 'warehouses:warehouse_list' %}" class="btn btn-outline-secondary">Back</a>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+            <form method="post">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+                {% endif %}
+
+                <div class="row g-3">
+                    {% for field in form %}
+                    <div class="{% if field.name == 'address' %}col-12{% elif field.name == 'is_default' or field.name == 'is_active' %}col-md-6{% else %}col-md-6{% endif %}">
+                        {% if field.field.widget.input_type == "checkbox" %}
+                        <div class="form-check mt-4">
+                            {{ field }}
+                            <label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        </div>
+                        {% else %}
+                        <label class="form-label fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% endif %}
+
+                        {% for error in field.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="mt-4">
+                    <button type="submit" class="btn btn-primary">
+                        {% if warehouse %}Update Warehouse{% else %}Save Warehouse{% endif %}
+                    </button>
+                    <a href="{% url 'warehouses:warehouse_list' %}" class="btn btn-light">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
