@@ -458,7 +458,7 @@ def sale_create(request):
         items = [
             item
             for item in formset.save(commit=False)
-            if item.product_id and not item.DELETE
+            if item.product_id
         ]
 
         if not items:
