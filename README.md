@@ -165,6 +165,15 @@ python manage.py test
 - Sensitive files excluded through `.gitignore`.
 - Admin login details shared separately for project evaluation.
 
+## 🔑 Admin Login Credentials
+
+For project evaluation, use the following admin account:
+
+- **Username:** ==>> admin
+- **Password:** ===>> admin@123
+
+**Admin Login:** Available through the application's login page.
+
 ## 🎯 Project Objective
 
 The main objective of StockFlow is to simplify inventory operations, improve stock tracking, reduce manual work, and provide better visibility into business transactions.
